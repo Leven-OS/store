@@ -1,0 +1,4 @@
+# Bazaar store settings, goes to /etc/bazaar. The Flathub build needs host-etc permission for it.
+curated-config-paths:
+  - /run/host/etc/bazaar/selection.yaml
+start-on-curated: true

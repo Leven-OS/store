@@ -1,0 +1,125 @@
+# Store front page. store/bars.py draws the banners, app order and selection are here.
+rows:
+  - banner:
+      height: 220
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/intro-label.png
+        alt: "Co budete potřebovat?. Prověřené aplikace, které znáte z Windows, nebo jejich dobrá náhrada."
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/intro.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/intro.jpg') center / cover no-repeat"
+  - section:
+      list-type: rich
+      appids:
+        list:
+          - com.google.Chrome
+          - org.libreoffice.LibreOffice
+          - com.spotify.Client
+          - org.mozilla.thunderbird
+  - banner:
+      height: 132
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/work-label.png
+        alt: "Práce a dokumenty. Wordové soubory, tabulky, pošta a skenování"
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/work.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/work.jpg') center / cover no-repeat"
+  - section:
+      appids:
+        list:
+          - org.onlyoffice.desktopeditors
+          - org.libreoffice.LibreOffice
+          - org.mozilla.thunderbird
+          - org.gnome.SimpleScan
+          - com.github.jeromerobert.pdfarranger
+          - md.obsidian.Obsidian
+          - com.bitwarden.desktop
+          - com.nextcloud.desktopclient.nextcloud
+  - banner:
+      height: 132
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/people-label.png
+        alt: "Zprávy a hovory. Rodina, přátelé i vzdálená pomoc"
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/people.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/people.jpg') center / cover no-repeat"
+  - section:
+      appids:
+        list:
+          - com.rtosta.zapzap
+          - com.viber.Viber
+          - com.discordapp.Discord
+          - us.zoom.Zoom
+          - com.github.IsmaelMartinez.teams_for_linux
+          - org.telegram.desktop
+          - org.signal.Signal
+          - com.rustdesk.RustDesk
+  - banner:
+      height: 132
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/photos-label.png
+        alt: "Fotky, video a hudba. Od úpravy fotek po střih videa"
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/photos.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/photos.jpg') center / cover no-repeat"
+  - section:
+      appids:
+        list:
+          - org.gimp.GIMP
+          - org.kde.digikam
+          - org.kde.krita
+          - org.inkscape.Inkscape
+          - org.kde.kdenlive
+          - org.audacityteam.Audacity
+          - com.obsproject.Studio
+          - fr.handbrake.ghb
+  - banner:
+      height: 132
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/games-label.png
+        alt: "Games. Steam, Epic i tabs na odpoledne"
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/games.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/games.jpg') center / cover no-repeat"
+  - section:
+      appids:
+        list:
+          - com.valvesoftware.Steam
+          - com.heroicgameslauncher.hgl
+          - org.prismlauncher.PrismLauncher
+          - org.vinegarhq.Sober
+          - org.gnome.Aisleriot
+          - org.gnome.Mines
+          - org.gnome.Mahjongg
+          - net.supertuxkart.SuperTuxKart
+  - banner:
+      height: 132
+      image:
+        uri: file:///run/host/etc/bazaar/pictures/kids-label.png
+        alt: "Děti a učení. Bez reklam a nákupů"
+        fit: contain
+        can-shrink: true
+        halign: start
+      dark-color: "url('file:///run/host/etc/bazaar/pictures/kids.jpg') center / cover no-repeat"
+      light-color: "url('file:///run/host/etc/bazaar/pictures/kids.jpg') center / cover no-repeat"
+  - section:
+      appids:
+        list:
+          - org.kde.gcompris
+          - org.tuxpaint.Tuxpaint
+          - edu.mit.Scratch
+          - org.geogebra.GeoGebra
+          - org.stellarium.Stellarium
+          - net.ankiweb.Anki
+          - com.github.johnfactotum.Foliate
+          - org.kde.marble

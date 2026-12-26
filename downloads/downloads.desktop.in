@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Downloaded installer
+Name[cs]=Stažený instalátor
+Comment=Finds the app for this computer
+Comment[cs]=Najde aplikaci pro tento počítač
+Icon=system-software-install
+Exec=leven-downloads %f
+MimeType=application/vnd.microsoft.portable-executable;application/x-msdownload;application/x-msi;application/vnd.appimage;application/x-iso9660-appimage;application/vnd.debian.binary-package;application/x-rpm;application/vnd.snap;application/vnd.android.package-archive;application/x-apple-diskimage;application/msix;application/msixbundle;application/appx;application/vnd.flatpak;application/vnd.flatpak.repo;
+Categories=Qt;System;
+NoDisplay=true
+StartupNotify=true

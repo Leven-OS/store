@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=@PROJECT_ID@.Installation
+Exec=@INSTALL_BIN@
