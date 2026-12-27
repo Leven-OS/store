@@ -71,7 +71,7 @@ AppWindow {
             readonly property var job: Object.values(Store.tasks).find(u => u.status !== "error" && u.status !== "waiting") ?? null
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: job ? 76 : 0; clip: true
-            Behavior on height { NumberAnimation { duration: Tokens.durationMedium; easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: Tokens.durationMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.moveCurve } }
             PushButton {
                 width: parent.width; height: 76; corner: 0
                 hintLabel: below.job ? below.job.label : ""

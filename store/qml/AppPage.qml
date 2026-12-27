@@ -117,7 +117,7 @@ Flickable {
                 model: page.frames.length
                 cacheBuffer: 2000
                 function offset(o) { slideAnimation.to = Math.max(0, Math.min(contentWidth - width, contentX + o * width * 0.8)); slideAnimation.restart() }
-                NumberAnimation { id: slideAnimation; target: pas; property: "contentX"; duration: Tokens.durationLarge; easing.type: Easing.OutCubic }
+                NumberAnimation { id: slideAnimation; target: pas; property: "contentX"; duration: Tokens.durationLarge; easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.moveCurve }
                 delegate: PushButton {
                     id: shot_card
                     required property int index
