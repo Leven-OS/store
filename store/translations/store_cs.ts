@@ -29,6 +29,7 @@
   <message><source>Something changed in the computer meanwhile. Try it once more.</source><translation>V počítači se mezitím něco změnilo. Zkuste to ještě jednou.</translation></message>
   <message><source>The computer is probably installing something else right now. Try it again in a while.</source><translation>Počítač nejspíš právě instaluje něco jiného. Zkuste to za chvíli znovu.</translation></message>
   <message><source>Its settings will be deleted. Files in the folder “%1” in your documents stay.</source><translation>Jeho nastavení se smaže. Soubory ve složce „%1“ v Dokumentech zůstanou.</translation></message>
+  <message><source>The file of the app goes to the Trash. Other files stay.</source><translation>Soubor aplikace se přesune do koše. Ostatní soubory zůstanou.</translation></message>
   <message><source>%1 is running</source><translation>Program %1 je spuštěný</translation></message>
   <message><source>Close it first, then it can be removed.</source><translation>Nejdřív ho zavřete, pak půjde odebrat.</translation></message>
   <message><source>Got it</source><translation>Rozumím</translation></message>
@@ -58,6 +59,11 @@
   <message><source>This takes a moment only the first time.</source><translation>Chvíli to trvá jen poprvé.</translation></message>
   <message><source>Try again</source><translation>Zkusit znovu</translation></message>
   <message><source>Updates</source><translation>Aktualizace</translation></message>
+  <message><source>%1 can't be removed</source><translation>Aplikaci %1 nejde odebrat</translation></message>
+  <message><source>It is part of the system, or the system needs it to work. Removing it could leave the computer unable to start.</source><translation>Je součástí systému, nebo ji systém potřebuje k běhu. Po odebrání by počítač nemusel naběhnout.</translation></message>
+  <message><source>This is part of the system and removing it is not recommended.</source><translation>Je to součást systému a odebrat ji nedoporučujeme.</translation></message>
+  <message><source>The same package also has: %1. They will be removed too.</source><translation>Ve stejném balíčku je ještě: %1. Odeberou se také.</translation></message>
+  <message><source>The system needs it to work.</source><translation>Systém ji potřebuje k běhu.</translation></message>
 </context>
 <context><name>Mine</name>
   <message><source>Removing…</source><translation>Odebírá se…</translation></message>
@@ -73,8 +79,12 @@
   <message><source>My apps</source><translation>Moje aplikace</translation></message>
   <message><source>Remove</source><translation>Odebrat</translation></message>
   <message><source>Remove: %1</source><translation>Odebrat: %1</translation></message>
-  <message><source>What came with the computer isn't listed here.</source><translation>Programy, které už v počítači byly, tu nejsou.</translation></message>
   <message><source>You haven't added any app yet.</source><translation>Zatím jste žádnou aplikaci nepřidali.</translation></message>
+  <message><source>Installed on the computer</source><translation>Nainstalované v počítači</translation></message>
+  <message><source>Part of the system</source><translation>součást systému</translation></message>
+  <message><source>Added by hand</source><translation>přidáno ručně</translation></message>
+  <message><source>added by hand, remove it with its own uninstaller</source><translation>přidáno ručně, odebírá se vlastním odinstalátorem</translation></message>
+  <message><source>Apps you get in the App Store will show up here.</source><translation>Aplikace z Obchodu se ukážou tady.</translation></message>
 </context>
 <context><name>Viewer</name>
   <message><source>Close</source><translation>Zavřít</translation></message>

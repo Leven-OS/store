@@ -20,12 +20,25 @@ AppWindow {
     function go(destination) { app = ""; entire = null; if (destination !== "searching") searching_.text = ""; side = destination; page.forceActiveFocus() }
     function reveal(id) { if (Store.app(id).id) app = id }
     function back() { if (app) app = ""; else if (entire) entire = null; else if (side !== "home") go("home") }
-    function link() { const id = Store.link(); if (id) { pendingLink = id; attemptLink() } }
+    function link() {
+        const removal = Store.takeRemoval()
+        if (removal) { go("mine"); pendingRemoval = removal; attemptRemoval() }
+        const id = Store.link()
+        if (id) { pendingLink = id; attemptLink() }
+    }
+    // Waits until the list that has it is loaded
+    property string pendingRemoval
+    function attemptRemoval() {
+        if (!pendingRemoval) return
+        const a = Store.fromFiles.find(x => x.id === pendingRemoval) ?? Store.installedApps.find(x => x.id === pendingRemoval)
+        if (a) { pendingRemoval = ""; askFile(a) }
+        else if (Store.installed[pendingRemoval]) { const id = pendingRemoval; pendingRemoval = ""; ask(id) }
+    }
     // A link may arrive before the list is loaded
     property string pendingLink
     function attemptLink() { if (pendingLink && Store.list === "je") { const id = Store.byLink(pendingLink); if (id) reveal(id); else searching_.text = pendingLink.split(".").pop(); pendingLink = "" } }
     Component.onCompleted: link()
-    Connections { target: Store; function onWantsLink() { window.link() } function onListChanged() { window.attemptLink() } }
+    Connections { target: Store; function onWantsLink() { window.link() } function onListChanged() { window.attemptLink() } function onInstalledAppsChanged() { window.attemptRemoval() } function onInstalledChanged() { window.attemptRemoval() } }
 
     Shortcut { sequences: [StandardKey.Find]; onActivated: { searching_.takeFocus(); searching_.input.selectAll() } }
     Shortcut { sequences: [StandardKey.Back, "Escape"]; enabled: !question.visible && !viewer.visible; onActivated: window.back() }
@@ -71,7 +84,7 @@ AppWindow {
             readonly property var job: Object.values(Store.tasks).find(u => u.status !== "error" && u.status !== "waiting") ?? null
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             height: job ? 76 : 0; clip: true
-            Behavior on height { NumberAnimation { duration: Tokens.durationMedium; easing.type: Easing.OutCubic } }
+            Behavior on height { NumberAnimation { duration: Tokens.durationMedium; easing.type: Easing.BezierSpline; easing.bezierCurve: Tokens.moveCurve } }
             PushButton {
                 width: parent.width; height: 76; corner: 0
                 hintLabel: below.job ? below.job.label : ""
@@ -127,6 +140,11 @@ AppWindow {
     Component { id: sectionPage; Partition { selection: menu; partition: window.partition; onReveal: id => window.reveal(id); onEverything: (label, ids) => window.entire = { label: label, ids: ids } } }
     Component { id: results; AppList { selection: menu; searching: true; headline: qsTr("Results for “%1”").arg(searching_.text.trim()); app: Store.search(searching_.text.trim(), menu.recommendedSize, menu.words); onReveal: id => window.reveal(id) } }
 
+    // Other menu entries of the same package go with it
+    function sharing(a) {
+        const others = a.apt ? Store.installedApps.filter(x => x.package === a.package && x.launcher !== a.launcher).map(x => x.label) : []
+        return others.length ? "\n\n" + qsTr("The same package also has: %1. They will be removed too.").arg(others.join(", ")) : ""
+    }
     function ask(id) {
         const n = menu.label(id)
         question.headline = qsTr("Remove %1?").arg(n)
@@ -142,25 +160,33 @@ AppWindow {
             question.buttonList = [{ text: qsTr("Got it"), action: () => {} }]
             return question.reveal()
         }
-        if (a.system) return Store.computeRemoval(a)
+        if (a.apt || a.system && a.deb) return Store.computeRemoval(a)
         question.headline = qsTr("Remove %1?").arg(a.label)
-        question.text = a.windows ? qsTr("Its settings will be deleted. Files in the folder “%1” in your documents stay.").arg(a.docs) : qsTr("Files you saved stay on the computer. To install the app again, you will need to download it again.")
+        question.text = a.byHand ? qsTr("The file of the app goes to the Trash. Other files stay.") : a.windows ? qsTr("Its settings will be deleted. Files in the folder “%1” in your documents stay.").arg(a.docs) : qsTr("Files you saved stay on the computer. To install the app again, you will need to download it again.")
         question.buttonList = [{ text: qsTr("Keep"), action: () => {} }, { text: qsTr("Remove"), destructive: true, action: () => Store.removeFile(a.id) }]
         question.reveal()
     }
     Connections {
         target: Store
-        function onRemovalComputed(a, willVanish) {
+        function onRemovalComputed(a, willVanish, protect) {
+            if (protect) {
+                question.headline = qsTr("%1 can't be removed").arg(a.label)
+                question.text = qsTr("It is part of the system, or the system needs it to work. Removing it could leave the computer unable to start.")
+                question.buttonList = [{ text: qsTr("Got it"), action: () => {} }]
+                return question.reveal()
+            }
             question.headline = qsTr("Remove %1?").arg(a.label)
-            question.text = qsTr("It will disappear for everyone who uses this computer. The administrator's password is needed.")
+            question.text = (a.system && a.apt ? qsTr("This is part of the system and removing it is not recommended.") + " " : "")
+                + qsTr("It will disappear for everyone who uses this computer. The administrator's password is needed.")
                 + (willVanish.length ? "\n\n" + qsTr("These parts of the system need it and would go with it: %1.").arg(willVanish.join(", ")) : "")
+                + window.sharing(a)
             question.buttonList = [{ text: qsTr("Keep"), action: () => {} }, { text: qsTr("Remove"), destructive: true, action: () => Store.removeFromComputer(a.id, willVanish) }]
             question.reveal()
         }
         function onRemovalFailed(id, proc) {
-            const a = Store.fromFiles.find(x => x.id === id)
+            const a = Store.fromFiles.find(x => x.id === id) ?? Store.installedApps.find(x => x.id === id)
             question.headline = qsTr("%1 couldn't be removed").arg(a ? a.label : "")
-            question.text = proc === "differs" ? qsTr("Something changed in the computer meanwhile. Try it once more.") : qsTr("The computer is probably installing something else right now. Try it again in a while.")
+            question.text = proc === "protected" ? qsTr("The system needs it to work.") : proc === "differs" ? qsTr("Something changed in the computer meanwhile. Try it once more.") : qsTr("The computer is probably installing something else right now. Try it again in a while.")
             question.buttonList = [{ text: qsTr("Got it"), action: () => {} }]
             question.reveal()
         }

@@ -3,10 +3,13 @@
 #include "store.h"
 #include "appimage.h"
 #include "deb.h"
+#include "debplan.h"
+#include "installed.h"
 #include "windows.h"
 #include "flatpakref.h"
 #include <KIO/ApplicationLauncherJob>
 #include <KService>
+#include <QCollator>
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -62,23 +65,28 @@ bool Store::isFileRunning(const QString &id) const
 void Store::computeRemoval(const QVariantMap &a)
 {
     QThreadPool::globalInstance()->start([ja = QPointer(this), a] {
-        const auto willVanish = Deb::vanishesWithRemoval(a[u"id"_s].toString().mid(4));
-        QMetaObject::invokeMethod(qApp, [ja, a, willVanish] { if (ja) Q_EMIT ja->removalComputed(a, willVanish); }, Qt::QueuedConnection);
+        const QString id = a[u"id"_s].toString();
+        const auto willVanish = Deb::vanishesWithRemoval(id.startsWith("apt:"_L1) ? id : id.mid(4));
+        const bool protect = id.startsWith("apt:"_L1) && (Deb::isSystemPart(id.mid(4)) || std::any_of(willVanish.cbegin(), willVanish.cend(), Deb::isSystemPart));
+        QMetaObject::invokeMethod(qApp, [ja, a, willVanish, protect] { if (ja) Q_EMIT ja->removalComputed(a, willVanish, protect); }, Qt::QueuedConnection);
     });
 }
 void Store::removeFromComputer(const QString &id, const QStringList &willVanish)
 {
-    if (!id.startsWith("deb:system:"_L1) || m_removing.contains(id))
+    const bool ours = id.startsWith("deb:system:"_L1);
+    if ((!ours && !id.startsWith("apt:"_L1)) || m_removing.contains(id))
         return;
     m_removing << id;
     Q_EMIT fromFilesChanged();
-    QThreadPool::globalInstance()->start([ja = QPointer(this), id, willVanish] {
-        const QString ch = Deb::administrator(QStringList{u"remove"_s, id.mid(11)} + willVanish, {}, [](double) {});
+    const QString package = id.mid(ours ? 11 : 4);
+    QThreadPool::globalInstance()->start([ja = QPointer(this), id, package, willVanish] {
+        const QString ch = Deb::administrator(QStringList{u"remove"_s, package} + willVanish, {}, [](double) {});
         QMetaObject::invokeMethod(qApp, [ja, id, ch] {
             if (!ja)
                 return;
             ja->m_removing.removeAll(id);
             Q_EMIT ja->fromFilesChanged();
+            ja->loadInstalledApps();
             // A dismissed password is not an error
             if (!ch.isEmpty() && ch != "secret"_L1)
                 Q_EMIT ja->removalFailed(id, ch);
@@ -87,11 +95,37 @@ void Store::removeFromComputer(const QString &id, const QStringList &willVanish)
 }
 bool Store::removeFile(const QString &id)
 {
-    const bool ok = id.startsWith("windows:"_L1) ? Windows::remove(id.mid(8)) : id.startsWith("deb:"_L1) ? Deb::remove(id.mid(4)) : AppImage::remove(id);
+    const bool ok = id.startsWith("windows:"_L1) ? Windows::remove(id.mid(8)) : id.startsWith("deb:"_L1) ? Deb::remove(id.mid(4))
+        : id.startsWith("byhand:"_L1) ? Installed::remove(id.mid(7)) : AppImage::remove(id);
     Q_EMIT fromFilesChanged();
+    if (id.startsWith("byhand:"_L1))
+        loadInstalledApps();
     return ok;
 }
 void Store::openFile(const QString &id) const { id.startsWith("windows:"_L1) ? Windows::open_up(id.mid(8)) : id.startsWith("deb:"_L1) ? Deb::open_up(id.mid(4)) : AppImage::open_up(id); }
+void Store::loadInstalledApps()
+{
+    auto apps = Installed::collect();
+    QThreadPool::globalInstance()->start([ja = QPointer(this), apps]() mutable {
+        Installed::describe(apps);
+        QMetaObject::invokeMethod(qApp, [ja, apps] {
+            if (!ja)
+                return;
+            QVariantList v;
+            for (const auto &a : apps) {
+                // Without a package there is nothing to remove it with
+                const bool known = !a.package.isEmpty(), byHand = Installed::isRemovable(a);
+                v << QVariantMap{{u"id"_s, known ? u"apt:"_s + a.package : (byHand ? u"byhand:"_s : u"entry:"_s) + a.id}, {u"label"_s, a.label}, {u"icon"_s, a.icon}, {u"version"_s, a.version}, {u"extent"_s, a.extent},
+                                 {u"package"_s, a.package}, {u"system"_s, a.system}, {u"protect"_s, known && Deb::isSystemPart(a.package)}, {u"launcher"_s, a.id}, {u"apt"_s, known}, {u"byHand"_s, byHand}, {u"kind"_s, known ? QString() : a.kind}};
+            }
+            const QCollator c;
+            std::sort(v.begin(), v.end(), [&c](const QVariant &a, const QVariant &b) { return c.compare(a.toMap()[u"label"_s].toString(), b.toMap()[u"label"_s].toString()) < 0; });
+            ja->m_installedApps = v;
+            Q_EMIT ja->installedAppsChanged();
+        }, Qt::QueuedConnection);
+    });
+}
+
 void Store::begin()
 {
     QDir().mkpath(AppImage::folder());
@@ -109,6 +143,7 @@ void Store::begin()
     s.connect(SERVICE, PATH, SERVICE, u"listChanged"_s, this, SLOT(loadCatalogFromBus()));
     loadCatalog();
     loadStatus();
+    loadInstalledApps();
     invoke(u"checkNow"_s, {false});
 }
 Store::~Store() = default;
@@ -143,7 +178,10 @@ bool Store::signIn(QString link)
             return false;
         link = r.id;
     }
-    m_link = idFromLink(link);
+    if (link.startsWith("remove:"_L1))
+        m_removal = link.mid(7);
+    else
+        m_link = idFromLink(link);
     auto s = QDBusConnection::sessionBus();
     s.registerObject(u"/Store"_s, this, QDBusConnection::ExportScriptableSlots);
     if (s.registerService(MY))
@@ -154,7 +192,10 @@ bool Store::signIn(QString link)
 }
 void Store::reveal(const QString &grant, const QString &link)
 {
-    if (const QString id = idFromLink(link); !id.isEmpty()) {
+    if (link.startsWith("remove:"_L1)) {
+        m_removal = link.mid(7);
+        Q_EMIT wantsLink();
+    } else if (const QString id = idFromLink(link); !id.isEmpty()) {
         m_link = id;
         Q_EMIT wantsLink();
     }
@@ -349,6 +390,10 @@ void Store::checkNow()
 bool Store::canOpen(const QString &id) const { return bool(KService::serviceByDesktopName(id)); }
 bool Store::open_up(const QString &id) const
 {
+    if (id.startsWith(u'/')) {
+        Installed::open(id);
+        return true;
+    }
     const auto s = KService::serviceByDesktopName(id);
     if (!s)
         return false;
