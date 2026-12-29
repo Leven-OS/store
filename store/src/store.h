@@ -24,6 +24,8 @@ class Store : public QObject
     // Apps from files: id, label, version, icon, extent, windows, deb, system
     Q_PROPERTY(QVariantList fromFiles READ fromFiles NOTIFY fromFilesChanged)
     Q_PROPERTY(QStringList removing MEMBER m_removing NOTIFY fromFilesChanged)
+    // Preinstalled, from the terminal or added by hand: id, label, icon, version, extent, package, system, protect, launcher
+    Q_PROPERTY(QVariantList installedApps MEMBER m_installedApps NOTIFY installedAppsChanged)
     Q_PROPERTY(QStringList updates READ updates NOTIFY statusChanged)
     // Permissions apps would gain by updating: id -> words
     Q_PROPERTY(QVariantMap newPermissions MEMBER m_newPermissions NOTIFY statusChanged)
@@ -75,12 +77,15 @@ public:
     Q_INVOKABLE bool open_up(const QString &id) const;
     Q_INVOKABLE bool canOpen(const QString &id) const;
     Q_INVOKABLE QString link() { return std::exchange(m_link, {}); }
+    // Removal asked for by Settings, a store id
+    Q_INVOKABLE QString takeRemoval() { return std::exchange(m_removal, {}); }
 
 public Q_SLOTS:
     Q_SCRIPTABLE void reveal(const QString &grant, const QString &link);
 Q_SIGNALS:
     void fromFilesChanged();
-    void removalComputed(const QVariantMap &a, const QStringList &willVanish);
+    void removalComputed(const QVariantMap &a, const QStringList &willVanish, bool protect);
+    void installedAppsChanged();
     // differs (apt would now do something else), error
     void removalFailed(const QString &id, const QString &proc);
     void listChanged();
@@ -97,12 +102,14 @@ private:
     QFileSystemWatcher m_watcher;
     void loadCatalog();
     void loadStatus();
+    void loadInstalledApps();
     void receiveStatus(const QString &json);
     void invoke(const QString &method_name, const QVariantList &params = {}, const std::function<void(const QString &)> &done = {});
     static QString idFromLink(const QString &link);
 
     std::shared_ptr<const Catalog> m_catalog = std::make_shared<Catalog>();
-    QString m_list = QStringLiteral("loading"), m_link;
+    QString m_list = QStringLiteral("loading"), m_link, m_removal;
+    QVariantList m_installedApps;
     QVariantMap m_jobs, m_installed, m_specifics;
     QStringList m_updates, m_asking, m_removing;
     QVariantMap m_newPermissions;
