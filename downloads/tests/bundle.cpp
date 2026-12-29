@@ -34,6 +34,9 @@ class Trial : public QObject
 private Q_SLOTS:
     void debTellsItsName()
     {
+        // Build containers may forbid the isolation the reading needs
+        if (QProcess::execute(u"bwrap"_s, {u"--unshare-all"_s, u"--ro-bind"_s, u"/"_s, u"/"_s, u"true"_s}) != 0)
+            QSKIP("bwrap cannot isolate here");
         // The file name lies, the content decides
         const auto p = Bundle::read(deb(u"viber.deb"_s, "google-chrome-stable"));
         QCOMPARE(p.kind, u"deb"_s);
