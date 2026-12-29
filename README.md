@@ -2,6 +2,8 @@
 
 Finding, installing and removing apps, and opening downloaded installers. Part of [Leven OS](https://github.com/Leven-OS).
 
+![Store](docs/screenshot.png)
+
 ## What it does
 - App Store over Flatpak with a curated selection
 - Downloaded files: `.deb`, AppImage, Flatpak references, Windows programs
