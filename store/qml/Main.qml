@@ -138,7 +138,14 @@ AppWindow {
     Component { id: updates; Updates { selection: menu; onReveal: id => window.reveal(id) } }
     Component { id: windows; Windows { selection: menu; onReveal: id => window.reveal(id); onBack: window.back() } }
     Component { id: sectionPage; Partition { selection: menu; partition: window.partition; onReveal: id => window.reveal(id); onEverything: (label, ids) => window.entire = { label: label, ids: ids } } }
-    Component { id: results; AppList { selection: menu; searching: true; headline: qsTr("Results for “%1”").arg(searching_.text.trim()); app: Store.search(searching_.text.trim(), menu.recommendedSize, menu.words); onReveal: id => window.reveal(id) } }
+    Component { id: results; AppList { selection: menu; searching: true; headline: qsTr("Results for “%1”").arg(searching_.text.trim()); app: Store.search(searching_.text.trim(), menu.recommendedSize, menu.words); onComputer: window.ownMatches(searching_.text.trim()); onReveal: id => window.reveal(id) } }
+
+    // Package names are English, so they match in any language
+    function ownMatches(query) {
+        const plain = s => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+        const wanted = plain(query)
+        return wanted.length < 2 ? [] : Store.installedApps.filter(a => plain(a.label).includes(wanted) || plain(a.package).includes(wanted))
+    }
 
     // Other menu entries of the same package go with it
     function sharing(a) {
