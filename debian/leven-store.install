@@ -1,0 +1,15 @@
+etc/claude-code
+etc/codex
+usr/bin/leven-store
+usr/bin/leven-installation
+usr/bin/leven-apps
+usr/bin/leven-confirm
+usr/bin/leven-downloads
+usr/share/dbus-1/services/org.levenos.Installation.service
+usr/share/applications/org.levenos.store.desktop
+usr/share/applications/org.levenos.downloads.desktop
+usr/bin/leven-deb
+usr/bin/leven-windows
+usr/bin/leven-exe-details
+usr/lib/*/libexec/leven-deb-administrator
+usr/share/polkit-1/actions/org.levenos.deb.policy

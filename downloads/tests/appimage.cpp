@@ -37,6 +37,9 @@ class Trial : public QObject
 private Q_SLOTS:
     void initTestCase()
     {
+        // Build containers may forbid the isolation the reading needs
+        if (QProcess::execute(u"bwrap"_s, {u"--unshare-all"_s, u"--ro-bind"_s, u"/"_s, u"/"_s, u"true"_s}) != 0)
+            QSKIP("bwrap cannot isolate here");
         qputenv("XDG_DATA_HOME", (m_s.path() + u"/data s mezerou"_s).toUtf8());
         QLocale::setDefault(QLocale(QLocale::Czech));
         QVERIFY(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation).startsWith(m_s.path()));

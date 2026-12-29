@@ -2,6 +2,8 @@
 
 Finding, installing and removing apps, and opening downloaded installers. Part of [Leven OS](https://github.com/Leven-OS).
 
+![Store](docs/screenshot.png)
+
 ## What it does
 - App Store over Flatpak with a curated selection
 - Downloaded files: `.deb`, AppImage, Flatpak references, Windows programs
@@ -18,6 +20,15 @@ Translations are in `translations/` folders; texts in code are English.
 
 ## Depends on
 [design](https://github.com/Leven-OS/design) (elements and colours), [platform](https://github.com/Leven-OS/platform) (`services, programs`).
+
+## Install
+Ubuntu 26.04. Download `leven-store` from [Releases](https://github.com/Leven-OS/store/releases) and `leven-design` from [design](https://github.com/Leven-OS/design/releases), then:
+
+```bash
+sudo apt install ./leven-design_*.deb ./leven-store_*.deb
+```
+
+Flatpak: no: it installs apps on the host system.
 
 ## Build and test
 Ubuntu 26.04 with Qt 6 and KF6.
