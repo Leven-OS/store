@@ -9,6 +9,7 @@ GridView {
     property var selection
     property string headline
     property var app: []
+    property var onComputer: []
     property bool searching: false
     property bool hasBack: false
     readonly property string first: app[0] ?? ""
@@ -29,6 +30,21 @@ GridView {
             IconButton { id: arrow; visible: list.hasBack; x: -Tokens.space2; character: "toLeft"; extent: 20; hintLabel: qsTr("Back"); onTapped: list.back() }
             TextLabel { x: list.hasBack ? 38 : 0; width: parent.width - x; elide: Text.ElideRight; styleName: "big"; text: list.headline; Accessible.role: Accessible.Heading; Accessible.name: text }
         }
+        Group {
+            visible: list.onComputer.length > 0; first: true
+            label: qsTr("On this computer")
+            Repeater {
+                model: list.onComputer.length
+                delegate: CardRow {
+                    id: own
+                    required property int index
+                    readonly property var a: list.onComputer[index] ?? ({ label: "", icon: "", launcher: "" })
+                    icon: a.icon || "application-x-executable"; label: a.label
+                    TextButton { text: qsTr("Open"); hintLabel: qsTr("Open: %1").arg(own.label); onTapped: Store.open_up(own.a.launcher) }
+                }
+            }
+        }
+        Item { visible: list.onComputer.length > 0 && list.app.length > 0; width: 1; height: Tokens.space5 }
         PushButton {
             id: best
             readonly property var details: Store.app(list.first)
@@ -67,7 +83,7 @@ GridView {
         AppCard { width: parent.width - Tokens.space3; height: parent.height - Tokens.space3; selection: list.selection; appId: list.app[spot.index + list.largeCount] ?? ""; onTapped: list.reveal(appId) }
     }
     Column {
-        visible: list.app.length === 0
+        visible: list.app.length === 0 && list.onComputer.length === 0
         parent: list; anchors.centerIn: parent; width: Math.min(parent.width - 80, 420); spacing: Tokens.space2
         TextLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; styleName: "headline"; text: qsTr("Nothing found") }
         TextLabel { width: parent.width; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; color: Tokens.text2; text: qsTr("Try a shorter word, or what the app should do, for example “photos”.") }

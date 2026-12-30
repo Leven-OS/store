@@ -100,6 +100,18 @@
   <message><source>Installed</source><translation>Nainstalováno</translation></message>
 </context>
 <context><name>AppList</name>
+    <message>
+        <source>On this computer</source>
+        <translation>V tomto počítači</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>Otevřít</translation>
+    </message>
+    <message>
+        <source>Open: %1</source>
+        <translation>Otevřít: %1</translation>
+    </message>
   <message><source>Back</source><translation>Zpět</translation></message>
   <message><source>Similar apps</source><translation>Podobné aplikace</translation></message>
   <message><source>Nothing found</source><translation>Nic se nenašlo</translation></message>
